@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Sistema de Manejo e Irrigação Inteligente</title>
+  <style>
+    :root {
+      --primary: #1b5e20;
+      --primary-light: #e8f5e9;
+      --accent: #0277bd;
+      --bg: #f4f6f5;
+      --surface: #ffffff;
+      --text: #1f2933;
+      --text-muted: #52606d;
+      --border: #d9e2ec;
+      --danger: #b00020;
+      --radius: 10px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); line-height: 1.5; padding-bottom: 70px; }
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+    .logo-slot-header { width: 140px; height: 42px; border: 1.5px dashed #9fb3c8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--text-muted); background: #f8fafc; text-transform: uppercase; }
+    .device-badge { font-size: 12px; padding: 4px 10px; border-radius: 20px; background: var(--primary-light); color: var(--primary); font-weight: 600; }
+    main { max-width: 640px; margin: 0 auto; padding: 16px; }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: #e4e7eb; padding: 4px; border-radius: var(--radius); margin-bottom: 16px; }
+    .tab-btn { border: none; background: transparent; padding: 10px 6px; border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    .tab-btn.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+    h2 { font-size: 16px; margin-bottom: 12px; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    h3 { font-size: 14px; margin: 16px 0 10px; color: var(--primary); }
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+    .metric-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px; text-align: center; }
+    .metric-label { font-size: 12px; color: var(--text-muted); display: block; }
+    .metric-value { font-size: 22px; font-weight: 700; color: var(--primary); margin-top: 4px; display: block; }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+    input[type="text"], input[type="number"], select { width: 100%; padding: 11px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 15px; background: #fff; color: var(--text); }
+    .radio-group { display: flex; flex-direction: column; gap: 8px; }
+    .radio-item { display: flex; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-danger { background: transparent; border: 1px solid #f5c2c7; color: var(--danger); margin-top: 12px; font-size: 13px; }
+    details.tip-box { background: #f0f7ff; border: 1px solid #bce0fd; border-radius: 8px; padding: 10px 12px; margin-top: 6px; font-size: 13px; color: #102a43; }
+    details.tip-box summary { font-weight: 600; color: var(--accent); cursor: pointer; list-style: none; }
+    details.tip-box p { margin-top: 8px; }
+    .estimate-banner { background: var(--primary-light); border-left: 4px solid var(--primary); padding: 12px; border-radius: 6px; font-size: 13px; margin-top: 12px; }
+    .mode-selector { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; margin-bottom: 12px; }
+    .mode-btn { padding: 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; font-size: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+    .mode-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); }
+    #chat-window { height: 300px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fafbfc; display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+    .msg { max-width: 85%; padding: 10px 12px; border-radius: 10px; font-size: 14px; word-wrap: break-word; }
+    .msg-user { align-self: flex-end; background: var(--primary); color: #fff; }
+    .msg-bot { align-self: flex-start; background: #e4e7eb; color: var(--text); }
+    .typing-dots { display: inline-flex; gap: 3px; margin-left: 5px; vertical-align: middle; }
+    .typing-dots span { width: 5px; height: 5px; background-color: var(--text-muted); border-radius: 50%; animation: pulseDot 1.4s infinite ease-in-out both; }
+    .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+    @keyframes pulseDot { 0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; }
+    .chat-input-row button { width: auto; padding: 0 18px; }
+    footer { max-width: 640px; margin: 24px auto 0; padding: 16px; text-align: center; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; }
+    .logo-slot-footer { width: 180px; height: 48px; margin: 0 auto 10px; border: 1.5px dashed #9fb3c8; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #fff; }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div id="logo-header" class="logo-slot-header">Espaço para Logo</div>
+    <span class="device-badge" id="header-device-id">Placa: Não vinculada</span>
+  </header>
+
+  <main>
+    <nav class="tabs">
+      <button class="tab-btn active" onclick="abrirAba('aba-chat', this)">Consultor IA</button>
+      <button class="tab-btn" onclick="abrirAba('aba-controle', this)">Irrigação</button>
+      <button class="tab-btn" onclick="abrirAba('aba-config', this)">Configuração</button>
+    </nav>
+
+    <section id="aba-chat" class="tab-content active">
+      <div class="card">
+        <h2>Assistente Agronômico</h2>
+        <label>Estilo de Comunicação:</label>
+        <div class="mode-selector">
+          <button class="mode-btn active" onclick="selecionarModo('ludico', this)">Modo Lúdico</button>
+          <button class="mode-btn" onclick="selecionarModo('educacional', this)">Modo Educacional</button>
+          <button class="mode-btn" onclick="selecionarModo('pratico', this)">Modo Prático</button>
+          <button class="mode-btn" onclick="selecionarModo('avancado', this)">Modo Avançado</button>
+        </div>
+        <div id="chat-window">
+          <div class="msg msg-bot">Olá. Selecione o modo de conversa acima e envie sua dúvida sobre a irrigação ou o cultivo.</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="chat-input" placeholder="Digite sua pergunta sobre a horta..." onkeypress="if(event.key==='Enter') enviarPergunta()">
+          <button class="btn btn-primary" onclick="enviarPergunta()">Enviar</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="aba-controle" class="tab-content">
+      <div class="card">
+        <h2>Leitura dos Sensores e Atuador</h2>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Umidade do Solo</span>
+            <span class="metric-value" id="val-umidade">-- %</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Status da Irrigação</span>
+            <span class="metric-value" id="val-atuador" style="font-size: 16px; padding-top: 6px;">Aguardando</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="gatilho-umidade">Acionar irrigação por 1 minuto quando umidade cair abaixo de (%):</label>
+          <input type="number" id="gatilho-umidade" min="5" max="95" placeholder="Ex: 35">
+        </div>
+        <button class="btn btn-primary" onclick="salvarGatilho()">Atualizar Gatilho de Umidade</button>
+        <button class="btn btn-danger" onclick="reconfigurarWifi()">Redefinir Rede Wi-Fi da Placa</button>
+      </div>
+    </section>
+
+    <section id="aba-config" class="tab-content">
+      <div class="card">
+        <h2>Parâmetros da Área de Cultivo</h2>
+        <div class="form-group">
+          <label for="cfg-device-id">Identificador da Placa (Chip ID)</label>
+          <input type="text" id="cfg-device-id" placeholder="Ex: ESP8266-A1B2">
+        </div>
+        <div class="form-group">
+          <label for="cfg-culturas">Cultura(s) de Cultivo</label>
+          <input type="text" id="cfg-culturas" placeholder="Ex: Alface, Tomate, Manjericão">
+        </div>
+        <div class="form-group">
+          <label for="cfg-num-culturas">Número de Culturas</label>
+          <input type="number" id="cfg-num-culturas" min="1" max="20" placeholder="Ex: 1">
+        </div>
+        <div class="form-group">
+          <label>Disposição das Culturas no Canteiro</label>
+          <div class="radio-group">
+            <label class="radio-item"><input type="radio" name="arranjo" value="solteiro"> Separadas (canteiros individuais)</label>
+            <label class="radio-item"><input type="radio" name="arranjo" value="consorciado"> Juntas no mesmo canteiro (consórcio)</label>
+          </div>
+          <details class="tip-box">
+            <summary>Dica: Por que informar se estão juntas ou separadas?</summary>
+            <p>Quando duas ou mais culturas dividem o mesmo canteiro, o sistema ajusta a recomendação para proteger a planta de raiz mais sensível.</p>
+          </details>
+        </div>
+        <div class="form-group">
+          <label for="cfg-area">Área Aproximada de Cultivo (m²)</label>
+          <input type="number" id="cfg-area" min="0.5" step="0.5" placeholder="Ex: 10" oninput="calcularEstimativa()">
+          <details class="tip-box">
+            <summary>Dica: Como medir a área do canteiro?</summary>
+            <p>Multiplique a largura pelo comprimento em metros (Ex: 2m x 5m = 10 m²). Se a válvula irrigar vários canteiros juntos, some as áreas.</p>
+          </details>
+        </div>
+        <div class="form-group">
+          <label for="cfg-metodo">Método de Irrigação</label>
+          <select id="cfg-metodo" onchange="calcularEstimativa()">
+            <option value="" selected disabled>Selecione o método de irrigação...</option>
+            <option value="gotejamento">Gotejamento (Eficiência ~90%)</option>
+            <option value="microaspersao">Microaspersão (Eficiência ~85%)</option>
+            <option value="aspersao">Aspersão Convencional (Eficiência ~75%)</option>
+            <option value="sulcos">Sulcos ou Inundação (Eficiência ~55%)</option>
+            <option value="manual">Mangueira / Regador (Eficiência ~65%)</option>
+          </select>
+        </div>
+
+        <h3>Abastecimento, Bomba e Tubulação</h3>
+        <div class="form-group">
+          <label for="cfg-fonte">Tipo de Fornecimento de Água</label>
+          <select id="cfg-fonte" onchange="alternarCamposHidraulicos(); calcularEstimativa();">
+            <option value="" selected disabled>Selecione como a água chega...</option>
+            <option value="bomba_05">Motobomba 1/2 CV</option>
+            <option value="bomba_10">Motobomba 1 CV</option>
+            <option value="bomba_20">Motobomba 2 CV ou superior</option>
+            <option value="reservatorio">Reservatório / Caixa d'água (Gravidade)</option>
+            <option value="manual_vazao">Informar vazão medida manualmente (Litros/min)</option>
+          </select>
+        </div>
+        <div class="form-group" id="grupo-cano">
+          <label for="cfg-cano">Diâmetro do Cano Principal</label>
+          <select id="cfg-cano" onchange="calcularEstimativa()">
+            <option value="" selected disabled>Selecione o diâmetro do cano...</option>
+            <option value="20">20 mm (1/2 polegada)</option>
+            <option value="25">25 mm (3/4 polegada)</option>
+            <option value="32">32 mm (1 polegada)</option>
+            <option value="50">50 mm (1.1/2 polegada)</option>
+          </select>
+        </div>
+        <div class="form-group" id="grupo-vazao-manual" style="display: none;">
+          <label for="cfg-vazao-exata">Vazão Medida (Litros por minuto)</label>
+          <input type="number" id="cfg-vazao-exata" min="1" placeholder="Ex: 20" oninput="calcularEstimativa()">
+        </div>
+        <details class="tip-box">
+          <summary>Guia Rápido: Como saber diâmetro do cano, bomba ou vazão?</summary>
+          <p><strong>1. Cano:</strong> Veja a marcação no PVC (ex: 25mm). <strong>2. Bomba:</strong> Veja os CVs na placa do motor. <strong>3. Balde:</strong> Meça quantos litros saem em 1 minuto.</p>
+        </details>
+        <div class="estimate-banner" id="resumo-hidrico">Preencha a área, o fornecimento de água e o diâmetro do cano para calcular o consumo por ciclo.</div>
+        <button class="btn btn-primary" style="margin-top: 16px;" onclick="salvarConfiguracao()">Salvar Parâmetros do Cultivo</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div id="logo-footer" class="logo-slot-footer">Espaço para Logo Secundário</div>
+    <p>Plataforma de Monitoramento Agrícola Inteligente</p>
+  </footer>
+
+  <script>
+    const API_BASE_URL = "https://onrender.com";
+    let modoAtual = "ludico";
+
+    function abrirAba(idAba, btn) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(el => el.classList.remove("active"));
+      document.getElementById(idAba).classList.add("active");
+      btn.classList.add("active");
+      if (idAba === "aba-controle") {
+        atualizarPainelAoVivo();
+      }
+    }
+
+    function selecionarModo(modo, btn) {
+      modoAtual = modo;
+      document.querySelectorAll(".mode-btn").forEach(el => el.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function alternarCamposHidraulicos() {
+      const fonte = document.getElementById("cfg-fonte").value;
+      document.getElementById("grupo-vazao-manual").style.display = (fonte === "manual_vazao") ? "block" : "none";
+      document.getElementById("grupo-cano").style.display = (fonte === "manual_vazao") ? "none" : "block";
+    }
+
+    function calcularEstimativa() {
+      const areaVal = document.getElementById("cfg-area").value;
+      const fonte = document.getElementById("cfg-fonte").value;
+      const cano = document.getElementById("cfg-cano").value;
+      const vazaoManual = document.getElementById("cfg-vazao-exata").value;
+      const banner = document.getElementById("resumo-hidrico");
+
+      if (!areaVal || !fonte || (fonte === "manual_vazao" && !vazaoManual) || (fonte !== "manual_vazao" && !cano)) {
+        banner.innerText = "Preencha a área, o fornecimento de água e o diâmetro do cano para calcular o consumo por ciclo.";
+        return { litrosMin: null, laminaMm: null };
+      }
+
+      const area = parseFloat(areaVal);
+      let litrosMin = null;
+
+      if (fonte === "manual_vazao") {
+        litrosMin = parseFloat(vazaoManual);
+      } else {
+        const tabelaVazao = {
+          "bomba_05": { "20": 25, "25": 35, "32": 45, "50": 50 },
+          "bomba_10": { "20": 45, "25": 70, "32": 100, "50": 120 },
+          "bomba_20": { "20": 80, "25": 130, "32": 180, "50": 240 },
+          "reservatorio": { "20": 12, "25": 20, "32": 35, "50": 70 }
+        };
+        litrosMin = tabelaVazao[fonte][cano];
+      }
+
+      const laminaMm = (litrosMin / area).toFixed(1);
+      banner.innerHTML = `Estimativa por ciclo (1 min): <strong>${litrosMin} Litros</strong> (Lâmina bruta de <strong>${laminaMm} mm</strong>).`;
+      return { litrosMin, laminaMm };
+    }
+
+    async function salvarConfiguracao() {
+      const deviceId = document.getElementById("cfg-device-id").value.trim();
+      if (!deviceId) {
+        alert("Informe o Identificador da Placa (Chip ID) antes de salvar.");
+        return;
+      }
+
+      const estimativa = calcularEstimativa();
+      const arranjoRadio = document.querySelector('input[name="arranjo"]:checked');
+      const numCulturasVal = document.getElementById("cfg-num-culturas").value;
+      const areaVal = document.getElementById("cfg-area").value;
+      const canoVal = document.getElementById("cfg-cano").value;
+
+      const payload = {
+        device_id: deviceId,
+        culturas: document.getElementById("cfg-culturas").value.trim() || null,
+        num_culturas: numCulturasVal ? parseInt(numCulturasVal) : null,
+        arranjo: arranjoRadio ? arranjoRadio.value : null,
+        area_m2: areaVal ? parseFloat(areaVal) : null,
+        metodo_irrigacao: document.getElementById("cfg-metodo").value || null,
+        fonte_agua: document.getElementById("cfg-fonte").value || null,
+        diametro_cano_mm: canoVal ? parseInt(canoVal) : null,
+        vazao_estimada_l_min: estimativa.litrosMin
+      };
+
+      localStorage.setItem("agro_config", JSON.stringify(payload));
+      document.getElementById("header-device-id").innerText = "Placa: " + deviceId;
+
+      try {
+        await fetch(`${API_BASE_URL}/configurar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        alert("Parâmetros salvos com sucesso.");
+      } catch (e) {
+        alert("Parâmetros salvos no navegador. Conecte o servidor para sincronizar.");
+      }
+    }
+
+    async function enviarPergunta() {
+      const input = document.getElementById("chat-input");
+      const pergunta = input.value.trim();
+      if (!pergunta) return;
+
+      adicionarMensagem(pergunta, "msg-user");
+      input.value = "";
+
+      const msgCarregando = adicionarMensagem("", "msg-bot");
+      msgCarregando.innerHTML = `<span class="typing-dots"><span></span><span></span><span></span></span>`;
+
+      const configSalva = JSON.parse(localStorage.getItem("agro_config") || "{}");
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            device_id: configSalva.device_id || "SEM-PLACA",
+            modo: modoAtual,
+            pergunta: pergunta,
+            config: configSalva
+          })
+        });
+        const data = await res.json();
+        msgCarregando.innerText = data.resposta;
+      } catch (e) {
+        msgCarregando.innerText = "Erro ao conectar ao servidor.";
+      }
+    }
+
+    function adicionarMensagem(texto, classe) {
+      const janela = document.getElementById("chat-window");
+      const div = document.createElement("div");
+      div.className = "msg " + classe;
+      div.innerText = texto;
+      janela.appendChild(div);
+      janela.scrollTop = janela.scrollHeight;
+      return div;
+    }
+
+    async function salvarGatilho() {
+      const limiteVal = document.getElementById("gatilho-umidade").value;
+      const configSalva = JSON.parse(localStorage.getItem("agro_config") || "{}");
+      if (!configSalva.device_id || !limiteVal) {
+        alert("Vincule uma placa na aba Configuração e informe a porcentagem desejada.");
+        return;
+      }
+      try {
+        await fetch(`${API_BASE_URL}/gatilho`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_id: configSalva.device_id, limite_umidade: parseInt(limiteVal) })
+        });
+        alert(`Gatilho atualizado para ${limiteVal}%.`);
+      } catch (e) {
+        alert("Erro ao atualizar gatilho no servidor.");
+      }
+    }
+
+    async function atualizarPainelAoVivo() {
+      const salva = JSON.parse(localStorage.getItem("agro_config") || "null");
+      if (!salva || !salva.device_id) return;
+
+      try {
+        const res = await fetch(`${API_BASE_URL}/status/${salva.device_id}`);
+        const dados = await res.json();
+        if (dados.umidade_atual !== null && dados.umidade_atual !== undefined) {
+          document.getElementById("val-umidade").innerText = dados.umidade_atual + " %";
+          document.getElementById("val-atuador").innerText = dados.alerta_falha_hidraulica ? "Alerta de Falha" : "Monitorando";
+        }
+        if (dados.limite_umidade !== null && dados.limite_umidade !== undefined) {
+          document.getElementById("gatilho-umidade").value = dados.limite_umidade;
+        }
+      } catch (e) {}
+    }
+
+    function reconfigurarWifi() {
+      if (confirm("Deseja enviar o comando para a placa reiniciar e abrir o portal de configuração Wi-Fi?")) {
+        fetch("/resetwifi").catch(() => alert("Comando enviado. Conecte-se à rede de configuração da placa."));
+      }
+    }
+
+    window.onload = () => {
+      const salva = JSON.parse(localStorage.getItem("agro_config") || "null");
+      if (salva) {
+        if (salva.device_id) {
+          document.getElementById("cfg-device-id").value = salva.device_id;
+          document.getElementById("header-device-id").innerText = "Placa: " + salva.device_id;
+        }
+        if (salva.culturas) document.getElementById("cfg-culturas").value = salva.culturas;
+        if (salva.num_culturas) document.getElementById("cfg-num-culturas").value = salva.num_culturas;
+        if (salva.arranjo) {
+          const radio = document.querySelector(`input[name="arranjo"][value="${salva.arranjo}"]`);
+          if (radio) radio.checked = true;
+        }
+        if (salva.area_m2) document.getElementById("cfg-area").value = salva.area_m2;
+        if (salva.metodo_irrigacao) document.getElementById("cfg-metodo").value = salva.metodo_irrigacao;
+        if (salva.fonte_agua) {
+          document.getElementById("cfg-fonte").value = salva.fonte_agua;
+          alternarCamposHidraulicos();
+        }
+        if (salva.diametro_cano_mm) document.getElementById("cfg-cano").value = salva.diametro_cano_mm;
+      }
+      calcularEstimativa();
+    };
+  </script>
+</body>
+</html>
